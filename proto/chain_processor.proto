@@ -1,0 +1,150 @@
+syntax = "proto3";
+
+package chain_processor;
+
+import "google/protobuf/timestamp.proto";
+
+enum TxType {
+  tx_type_unspecified = 0;
+  native_transfer = 1;
+  erc20_transfer = 2;
+  erc20_approve = 3;
+  contract_call = 4;
+}
+
+message NativeTransferAction {
+  string to_address = 1;
+  string amount_wei = 2;
+}
+
+message Erc20TransferAction {
+  string token_address = 1;
+  string to_address = 2;
+  string amount = 3;
+  optional uint32 token_decimals = 4;
+}
+
+message Erc20ApproveAction {
+  string token_address = 1;
+  string spender_address = 2;
+  string amount = 3;
+  optional uint32 token_decimals = 4;
+}
+
+message ContractCallAction {
+  string to_address = 1;
+  string data = 2;
+  string value_wei = 3;
+}
+
+message AssembleEvmTxRequest {
+  string order_no = 1;
+  uint64 chain_id = 2;
+  string from_address = 3;
+  optional string max_fee_per_gas = 4;
+  optional string max_priority_fee_per_gas = 5;
+  TxType type = 6;
+
+  oneof action {
+    NativeTransferAction native_transfer = 7;
+    Erc20TransferAction erc20_transfer = 8;
+    Erc20ApproveAction erc20_approve = 9;
+    ContractCallAction contract_call = 10;
+  }
+}
+
+message AssembleEvmTxResponse {
+  string tx_id = 1;
+  string order_no = 2;
+  string status = 3;
+  uint64 chain_id = 4;
+  string from_address = 5;
+  TxType type = 6;
+
+  oneof action {
+    NativeTransferAction native_transfer = 7;
+    Erc20TransferAction erc20_transfer = 8;
+    Erc20ApproveAction erc20_approve = 9;
+    ContractCallAction contract_call = 10;
+  }
+
+  optional string max_fee_per_gas = 11;
+  optional string max_priority_fee_per_gas = 12;
+  uint64 nonce = 13;
+  string payload_hash = 14;
+
+  google.protobuf.Timestamp create_time = 15;
+  google.protobuf.Timestamp update_time = 16;
+  string service = 17;
+}
+
+message BroadcastEvmTxRequest {
+  string tx_id = 1;
+  string r = 2;
+  string s = 3;
+  uint32 v = 4;
+}
+
+message BroadcastEvmTxResponse {
+  string tx_id = 1;
+  string tx_hash = 2;
+  string status = 3;
+  string r = 4;
+  string s = 5;
+  uint32 v = 6;
+}
+
+message GetEvmTxRequest {
+  string tx_id = 1;
+}
+
+message GetEvmTxByOrderNoRequest {
+  string order_no = 1;
+}
+
+message GetEvmTxResponse {
+  string tx_id = 1;
+  string order_no = 2;
+  string status = 3;
+  string chain_id = 4;
+  string from_address = 5;
+  TxType type = 6;
+
+  oneof action {
+    NativeTransferAction native_transfer = 7;
+    Erc20TransferAction erc20_transfer = 8;
+    Erc20ApproveAction erc20_approve = 9;
+    ContractCallAction contract_call = 10;
+  }
+
+  string max_fee_per_gas = 11;
+  string max_priority_fee_per_gas = 12;
+  uint64 nonce = 13;
+
+  string payload_hash = 14;
+  string payload = 15;
+  string tx_hash = 16;
+  string signature_r = 17;
+  string signature_s = 18;
+  int64 signature_v = 19;
+  string notify_status = 20;
+  string revert_reason = 21;
+
+  google.protobuf.Timestamp create_time = 22;
+  google.protobuf.Timestamp update_time = 23;
+  string service = 24;
+}
+
+message PingRequest {}
+
+message PingResponse {
+  string message = 1;
+}
+
+service ChainProcessorService {
+  rpc Ping(PingRequest) returns (PingResponse);
+  rpc AssembleEvmTx(AssembleEvmTxRequest) returns (AssembleEvmTxResponse);
+  rpc BroadcastEvmTx(BroadcastEvmTxRequest) returns (BroadcastEvmTxResponse);
+  rpc GetEvmTx(GetEvmTxRequest) returns (GetEvmTxResponse);
+  rpc GetEvmTxByOrderNo(GetEvmTxByOrderNoRequest) returns (GetEvmTxResponse);
+}
